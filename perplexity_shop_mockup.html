@@ -1,483 +1,637 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Perplexity Shop — Open Network</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root{
+    --paper:#F7F7F4;
+    --ink:#191917;
+    --ink-soft:#5B5B54;
+    --stone:#E7E4DA;
+    --stone-line:#D8D4C6;
+    --teal:#1E7A82;
+    --teal-deep:#124F55;
+    --turquoise:#3FC6C1;
+    --amber:#D98A34;
+    --card:#FFFFFF;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .serif{font-family:'Fraunces',serif;}
 
-  :root {
-    --teal: #1aab7a;
-    --teal-light: #e6f7f1;
-    --teal-mid: #57c9a0;
-    --teal-dark: #0d7a55;
-    --bg: #f8f7f4;
-    --surface: #ffffff;
-    --surface2: #f2f1ee;
-    --border: rgba(0,0,0,0.08);
-    --border-strong: rgba(0,0,0,0.14);
-    --text: #111110;
-    --text-2: #5a5955;
-    --text-3: #9a9894;
-    --mono: 'DM Mono', monospace;
-    --sans: 'DM Sans', sans-serif;
-    --radius: 12px;
-    --radius-sm: 8px;
+  /* ---------- shell ---------- */
+  .app{max-width:1040px;margin:0 auto;padding:0 24px 80px;}
+  header.topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 0 18px;border-bottom:1px solid var(--stone-line);
   }
+  .wordmark{font-family:'Fraunces',serif;font-size:22px;font-weight:600;letter-spacing:-0.01em;}
+  .wordmark em{font-style:italic;color:var(--teal);}
+  .toggle-group{
+    display:flex;gap:2px;background:var(--stone);padding:3px;border-radius:999px;
+  }
+  .toggle-btn{
+    border:none;background:transparent;padding:8px 16px;border-radius:999px;
+    font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--ink-soft);
+    cursor:pointer;transition:all .25s ease;
+  }
+  .toggle-btn.active{background:var(--ink);color:#fff;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--teal-deep);background:rgba(63,198,193,.15);border:1px solid rgba(30,122,130,.25);
+    padding:4px 9px;border-radius:6px;
+  }
+  .topbar-right{display:flex;align-items:center;gap:14px;}
 
-  html { font-family: var(--sans); background: var(--bg); color: var(--text); font-size: 15px; }
-  body { min-height: 100vh; }
+  section{display:none;}
+  section.active{display:block;}
 
-  /* NAV */
-  nav {
-    position: sticky; top: 0; z-index: 100;
-    background: rgba(248,247,244,0.88);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    padding: 0 2rem;
-    display: flex; align-items: center; justify-content: space-between;
-    height: 56px;
+  /* ---------- hero / search ---------- */
+  .hero{padding:44px 0 8px;}
+  .hero h1{
+    font-family:'Fraunces',serif;font-size:38px;line-height:1.12;font-weight:500;
+    margin:0 0 10px;letter-spacing:-0.01em;
   }
-  .nav-logo { font-size: 17px; font-weight: 500; letter-spacing: -0.4px; color: var(--text); }
-  .nav-logo em { font-style: normal; color: var(--teal); }
-  .nav-tabs { display: flex; gap: 2px; }
-  .nav-tab {
-    font-size: 13px; padding: 6px 14px; border-radius: 20px;
-    cursor: pointer; color: var(--text-2); border: none; background: transparent;
-    font-family: var(--sans); transition: all 0.15s;
-  }
-  .nav-tab.active { background: var(--text); color: white; }
-  .nav-tab:hover:not(.active) { background: var(--surface2); }
-  .nav-right { display: flex; align-items: center; gap: 10px; }
-  .badge-open {
-    font-size: 11px; font-family: var(--mono);
-    background: var(--teal-light); color: var(--teal-dark);
-    padding: 3px 9px; border-radius: 20px;
-    border: 1px solid var(--teal-mid);
-    letter-spacing: 0.2px;
-  }
+  .hero h1 i{color:var(--teal);font-style:italic;font-weight:500;}
+  .hero p.sub{color:var(--ink-soft);font-size:15.5px;margin:0 0 28px;max-width:520px;}
 
-  /* PAGE WRAPPER */
-  .page { display: none; padding: 2.5rem 2rem; max-width: 860px; margin: 0 auto; }
-  .page.active { display: block; }
+  .searchbar{
+    display:flex;align-items:center;gap:10px;
+    background:var(--card);border:1.5px solid var(--stone-line);border-radius:16px;
+    padding:16px 18px;box-shadow:0 1px 2px rgba(20,20,15,.03);
+  }
+  .searchbar:focus-within{border-color:var(--teal);}
+  .searchbar svg{flex:0 0 auto;opacity:.55;}
+  .searchbar input{
+    flex:1;border:none;outline:none;background:transparent;
+    font-family:'Inter',sans-serif;font-size:16px;color:var(--ink);
+  }
+  .searchbar button{
+    background:var(--ink);color:#fff;border:none;border-radius:10px;
+    padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .searchbar button:hover{background:var(--teal-deep);}
+  .example-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .example-chip{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);
+    background:transparent;border:1px solid var(--stone-line);border-radius:999px;
+    padding:5px 12px;cursor:pointer;transition:all .2s;
+  }
+  .example-chip:hover{border-color:var(--teal);color:var(--teal-deep);}
 
-  /* ===================== CONSUMER PAGE ===================== */
-  .hero-query {
-    margin-bottom: 2rem;
+  /* ---------- pipeline trace ---------- */
+  .trace{
+    display:none;margin-top:26px;padding:18px 20px;background:var(--card);
+    border:1px solid var(--stone-line);border-radius:14px;
   }
-  .query-label { font-size: 11px; font-family: var(--mono); color: var(--text-3); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
-  .query-bar {
-    display: flex; align-items: center; gap: 12px;
-    background: var(--surface); border: 1px solid var(--border-strong);
-    border-radius: var(--radius); padding: 14px 18px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  .trace.show{display:block;animation:fadein .3s ease;}
+  .trace-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .trace-step{
+    flex:1;display:flex;flex-direction:column;gap:6px;opacity:.35;transition:opacity .3s ease;
   }
-  .query-bar .q-text { font-size: 16px; font-weight: 400; color: var(--text); flex: 1; }
-  .query-bar .q-icon { font-size: 18px; }
-  .query-bar .q-enter {
-    font-size: 11px; font-family: var(--mono);
-    background: var(--teal); color: white;
-    padding: 4px 10px; border-radius: 6px;
+  .trace-step.on{opacity:1;}
+  .trace-step .dot{
+    width:9px;height:9px;border-radius:50%;background:var(--stone-line);transition:background .3s;
   }
+  .trace-step.on .dot{background:var(--turquoise);box-shadow:0 0 0 4px rgba(63,198,193,.18);}
+  .trace-step.done .dot{background:var(--teal);}
+  .trace-step .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);letter-spacing:.02em;}
+  .trace-line{flex:0 0 auto;width:40px;height:1px;background:var(--stone-line);margin-top:-14px;}
 
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.75rem; }
-  .chip {
-    font-size: 12px; padding: 5px 12px; border-radius: 20px;
-    border: 1px solid var(--border-strong); color: var(--text-2);
-    background: var(--surface); cursor: pointer;
-  }
-  .chip.on { background: var(--teal-light); color: var(--teal-dark); border-color: var(--teal-mid); }
+  /* ---------- results ---------- */
+  .results{display:none;margin-top:30px;}
+  .results.show{display:block;animation:fadein .35s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
 
-  .answer-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 1.25rem 1.5rem;
-    margin-bottom: 1.5rem;
-    border-left: 3px solid var(--teal);
+  .take{
+    background:linear-gradient(180deg, rgba(63,198,193,.08), rgba(63,198,193,0));
+    border:1px solid rgba(30,122,130,.2);border-radius:14px;padding:18px 20px;margin-bottom:20px;
   }
-  .answer-card .alabel {
-    font-size: 10px; font-family: var(--mono); text-transform: uppercase;
-    letter-spacing: 0.6px; color: var(--teal-dark); margin-bottom: 8px;
+  .take .take-lbl{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--teal-deep);margin-bottom:8px;display:block;
   }
-  .answer-card p { font-size: 14px; line-height: 1.7; color: var(--text-2); }
-  .answer-card strong { color: var(--text); font-weight: 500; }
+  .take p{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink);}
+  .take strong{color:var(--teal-deep);}
 
-  .merchant-row {
-    display: flex; align-items: center; gap: 8px; margin-bottom: 1rem;
-    font-size: 12px; color: var(--text-3);
+  .merchant-strip{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;
+    font-size:12.5px;color:var(--ink-soft);
   }
-  .merchant-tag {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--text-2);
-  }
-  .agent-badge {
-    margin-left: auto; font-size: 10px; font-family: var(--mono);
-    background: var(--teal-light); color: var(--teal-dark);
-    padding: 3px 8px; border-radius: 20px; border: 1px solid var(--teal-mid);
-  }
+  .merchant-strip .divider{width:1px;height:12px;background:var(--stone-line);}
+  .pill-ok{color:var(--teal-deep);font-weight:600;}
 
-  .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
-  .pcard {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 14px; cursor: pointer;
-    transition: border-color 0.15s, box-shadow 0.15s;
-    position: relative;
+  .refine-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+  .refine-chip{
+    font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;color:var(--ink);
+    background:var(--stone);border:1px solid transparent;border-radius:999px;
+    padding:6px 14px;cursor:pointer;transition:all .2s;
   }
-  .pcard:hover { border-color: var(--border-strong); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-  .pcard.featured { border-color: var(--teal-mid); border-width: 1.5px; }
-  .best-pill {
-    position: absolute; top: 10px; right: 10px;
-    font-size: 9px; font-family: var(--mono); text-transform: uppercase;
-    background: var(--teal); color: white; padding: 2px 7px; border-radius: 4px;
-    letter-spacing: 0.3px;
-  }
-  .prod-img {
-    width: 100%; aspect-ratio: 1; background: var(--surface2);
-    border-radius: var(--radius-sm); display: flex; align-items: center;
-    justify-content: center; font-size: 32px; margin-bottom: 10px;
-  }
-  .prod-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; line-height: 1.3; }
-  .prod-from { font-size: 11px; color: var(--text-3); margin-bottom: 8px; }
-  .prod-price { font-size: 16px; font-weight: 500; color: var(--text); }
-  .prod-rating { font-size: 11px; color: var(--text-3); margin-top: 3px; }
-  .prod-actions { display: flex; gap: 6px; margin-top: 10px; }
-  .btn-buy {
-    flex: 1; background: var(--teal); color: white; border: none;
-    border-radius: var(--radius-sm); padding: 8px 0; font-size: 12px;
-    font-weight: 500; font-family: var(--sans); cursor: pointer;
-    transition: background 0.15s;
-  }
-  .btn-buy:hover { background: var(--teal-dark); }
-  .btn-save {
-    width: 32px; height: 32px; border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm); background: transparent;
-    font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    color: var(--text-2); transition: background 0.15s;
-  }
-  .btn-save:hover { background: var(--surface2); }
+  .refine-chip:hover{background:var(--card);border-color:var(--stone-line);}
+  .refine-chip.active{background:var(--ink);color:#fff;}
 
-  .trust-bar {
-    display: flex; align-items: center; gap: 20px; padding: 14px 0;
-    border-top: 1px solid var(--border); margin-top: 0.5rem;
-    font-size: 12px; color: var(--text-3);
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:760px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--card);border:1px solid var(--stone-line);border-radius:14px;
+    padding:18px;position:relative;transition:box-shadow .2s ease, transform .2s ease;
   }
-  .trust-item { display: flex; align-items: center; gap: 5px; }
-  .trust-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
-
-  /* ===================== MERCHANT PAGE ===================== */
-  .dash-header {
-    display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;
+  .card:hover{box-shadow:0 8px 22px rgba(20,20,15,.06);transform:translateY(-2px);}
+  .card.best{border-color:var(--teal);}
+  .best-tag{
+    position:absolute;top:-9px;left:16px;background:var(--teal);color:#fff;
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;
+    padding:3px 8px;border-radius:999px;
   }
-  .dash-title { font-size: 20px; font-weight: 500; letter-spacing: -0.3px; }
-  .dash-sub { font-size: 13px; color: var(--text-3); margin-top: 2px; }
-  .btn-sync {
-    background: var(--teal); color: white; border: none; border-radius: var(--radius-sm);
-    padding: 9px 18px; font-size: 13px; font-weight: 500; font-family: var(--sans);
-    cursor: pointer; letter-spacing: -0.2px;
+  .card .emoji{font-size:26px;margin-bottom:10px;display:block;}
+  .card h3{font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin:0 0 2px;}
+  .card .merch{font-size:12px;color:var(--ink-soft);margin-bottom:10px;}
+  .card .price-row{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;}
+  .card .price{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:500;}
+  .card .rating{font-size:12px;color:var(--ink-soft);margin-bottom:14px;}
+  .card-actions{display:flex;gap:8px;}
+  .buy-btn{
+    flex:1;background:var(--ink);color:#fff;border:none;border-radius:9px;
+    padding:9px 0;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;
   }
-
-  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.75rem; }
-  .mcard {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 1rem 1.1rem;
+  .buy-btn:hover{background:var(--teal-deep);}
+  .heart-btn{
+    width:36px;border:1px solid var(--stone-line);background:transparent;border-radius:9px;cursor:pointer;
+    font-size:14px;
   }
-  .mcard-label { font-size: 11px; color: var(--text-3); margin-bottom: 6px; font-family: var(--mono); }
-  .mcard-val { font-size: 24px; font-weight: 500; letter-spacing: -0.5px; color: var(--text); }
-  .mcard-delta { font-size: 11px; color: var(--teal-dark); margin-top: 4px; font-family: var(--mono); }
+  .heart-btn.on{color:#c2543f;border-color:#c2543f;}
 
-  .two-col { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; margin-bottom: 12px; }
-  .dcard {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 1.1rem 1.25rem;
-  }
-  .dcard-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 1rem; }
-
-  .order-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-  .order-item:last-child { border-bottom: none; }
-  .order-icon {
-    width: 34px; height: 34px; background: var(--teal-light);
-    border-radius: var(--radius-sm); display: flex; align-items: center;
-    justify-content: center; font-size: 15px; flex-shrink: 0;
-  }
-  .order-name { font-size: 13px; font-weight: 500; color: var(--text); }
-  .order-meta { font-size: 11px; color: var(--text-3); margin-top: 2px; }
-  .order-amt { font-size: 13px; font-weight: 500; color: var(--text); margin-left: auto; flex-shrink: 0; }
-
-  .query-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); }
-  .query-row:last-child { border-bottom: none; }
-  .query-text { font-size: 12px; color: var(--text-2); }
-  .query-count { font-size: 12px; font-family: var(--mono); font-weight: 500; color: var(--text); }
-  .query-bar-fill { height: 3px; background: var(--teal-light); border-radius: 2px; margin-top: 4px; }
-  .query-bar-fill-inner { height: 100%; background: var(--teal); border-radius: 2px; }
-
-  .catalog-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); }
-  .catalog-row:last-child { border-bottom: none; }
-  .cat-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-  .cat-dot.live { background: var(--teal); }
-  .cat-dot.sync { background: #ef9f27; }
-  .cat-name { font-size: 12px; color: var(--text); flex: 1; }
-  .cat-count { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
-  .cat-pill { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-family: var(--mono); }
-  .cat-pill.live { background: var(--teal-light); color: var(--teal-dark); }
-  .cat-pill.sync { background: #faeeda; color: #854f0b; }
-
-  .footnote {
-    text-align: center; font-size: 11px; font-family: var(--mono);
-    color: var(--text-3); padding: 2rem 0 0;
-    letter-spacing: 0.2px;
+  .foot-note{
+    text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);
+    margin-top:34px;letter-spacing:.02em;
   }
 
-  /* Animations */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+  /* ---------- merchant view ---------- */
+  .m-head{padding:38px 0 6px;}
+  .m-head h1{font-family:'Fraunces',serif;font-size:28px;font-weight:500;margin:0 0 4px;}
+  .m-head p{color:var(--ink-soft);font-size:14px;margin:0;}
+  .m-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0;}
+  @media(max-width:760px){.m-metrics{grid-template-columns:repeat(2,1fr);}}
+  .metric{background:var(--card);border:1px solid var(--stone-line);border-radius:14px;padding:16px 18px;}
+  .metric .m-lbl{font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;font-family:'IBM Plex Mono',monospace;}
+  .metric .m-val{font-family:'Fraunces',serif;font-size:26px;margin:6px 0 2px;transition:color .4s;}
+  .metric .m-delta{font-size:12px;color:var(--teal-deep);font-weight:600;}
+  .metric.pulse .m-val{color:var(--teal);}
+
+  .m-cols{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;}
+  @media(max-width:760px){.m-cols{grid-template-columns:1fr;}}
+  .panel{background:var(--card);border:1px solid var(--stone-line);border-radius:14px;padding:18px 20px;}
+  .panel h4{font-family:'Fraunces',serif;font-size:15px;font-weight:500;margin:0 0 14px;}
+  .order-row{
+    display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--stone);
+    font-size:13px;
   }
-  .page.active > * { animation: fadeUp 0.3s ease both; }
-  .page.active > *:nth-child(1) { animation-delay: 0s; }
-  .page.active > *:nth-child(2) { animation-delay: 0.05s; }
-  .page.active > *:nth-child(3) { animation-delay: 0.1s; }
-  .page.active > *:nth-child(4) { animation-delay: 0.15s; }
-  .page.active > *:nth-child(5) { animation-delay: 0.2s; }
+  .order-row:last-child{border-bottom:none;}
+  .order-row .oe{font-size:18px;}
+  .order-row .om{flex:1;}
+  .order-row .om .oname{font-weight:600;}
+  .order-row .om .osrc{color:var(--ink-soft);font-size:11.5px;}
+  .order-row .oprice{font-family:'IBM Plex Mono',monospace;font-weight:500;}
+  .order-row.new{animation:highlight 1.6s ease;}
+  @keyframes highlight{
+    0%{background:rgba(63,198,193,.25);}
+    100%{background:transparent;}
+  }
+  .qrow{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--stone);}
+  .qrow:last-child{border-bottom:none;}
+  .qrow .qn{color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;}
+  .sync-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-bottom:1px solid var(--stone);}
+  .sync-row:last-child{border-bottom:none;}
+  .sync-status{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:2px 8px;border-radius:999px;}
+  .sync-status.live{background:rgba(30,122,130,.12);color:var(--teal-deep);}
+  .sync-status.syncing{background:rgba(217,138,52,.15);color:var(--amber);}
+
+  /* ---------- modal ---------- */
+  .overlay{
+    display:none;position:fixed;inset:0;background:rgba(20,20,17,.5);
+    align-items:center;justify-content:center;z-index:50;padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--paper);border-radius:16px;max-width:380px;width:100%;
+    padding:26px 26px 22px;position:relative;animation:pop .25s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:scale(1);}}
+  .modal h3{font-family:'Fraunces',serif;font-size:19px;margin:0 0 4px;}
+  .modal .msub{font-size:12.5px;color:var(--ink-soft);margin-bottom:20px;}
+  .step-list{list-style:none;margin:0;padding:0;}
+  .step-list li{
+    display:flex;align-items:center;gap:10px;padding:9px 0;font-size:13.5px;color:var(--ink-soft);
+    opacity:.4;transition:opacity .3s;
+  }
+  .step-list li.on{opacity:1;color:var(--ink);}
+  .step-list li .chk{
+    width:18px;height:18px;border-radius:50%;border:1.5px solid var(--stone-line);
+    display:flex;align-items:center;justify-content:center;font-size:10px;flex:0 0 auto;
+    transition:all .25s;
+  }
+  .step-list li.on .chk{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .receipt{display:none;margin-top:6px;}
+  .receipt.show{display:block;animation:fadein .3s ease;}
+  .receipt .rline{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--stone-line);}
+  .receipt .rline:last-child{border-bottom:none;font-weight:600;}
+  .modal-close{
+    position:absolute;top:16px;right:16px;background:none;border:none;font-size:18px;
+    cursor:pointer;color:var(--ink-soft);
+  }
+  .modal-close-btn{
+    margin-top:18px;width:100%;background:var(--ink);color:#fff;border:none;border-radius:9px;
+    padding:11px 0;font-size:13.5px;font-weight:600;cursor:pointer;display:none;font-family:'Inter',sans-serif;
+  }
+  .modal-close-btn.show{display:block;}
 </style>
 </head>
 <body>
+<div class="app">
 
-<nav>
-  <span class="nav-logo">perplexity <em>shop</em></span>
-  <div class="nav-tabs">
-    <button class="nav-tab active" onclick="switchTab('consumer', this)">Consumer view</button>
-    <button class="nav-tab" onclick="switchTab('merchant', this)">Merchant portal</button>
-  </div>
-  <div class="nav-right">
-    <span class="badge-open">open network</span>
-  </div>
-</nav>
-
-<!-- CONSUMER PAGE -->
-<div class="page active" id="page-consumer">
-  <div class="hero-query">
-    <div class="query-label">search</div>
-    <div class="query-bar">
-      <span class="q-icon">⌕</span>
-      <span class="q-text">best wireless headphones under $150</span>
-      <span class="q-enter">↵</span>
-    </div>
-  </div>
-
-  <div class="chips">
-    <span class="chip on">wireless headphones</span>
-    <span class="chip on">under $150</span>
-    <span class="chip">noise cancelling</span>
-    <span class="chip">for gym</span>
-    <span class="chip">battery life</span>
-  </div>
-
-  <div class="answer-card">
-    <div class="alabel">perplexity's take</div>
-    <p>For under $150, the <strong>Anker Soundcore Q45</strong> leads on price-to-performance with strong ANC and 50-hour battery. The <strong>Sony WH-CH720N</strong> is lighter at just 192g — worth it if comfort is your priority. All products below come from merchants who share live inventory with Perplexity directly — <strong>no scraping, no guesses</strong> on stock.</p>
-  </div>
-
-  <div class="merchant-row">
-    <span>Verified merchants</span>
-    <span class="merchant-tag">B&H Photo</span>
-    <span class="merchant-tag">Adorama</span>
-    <span class="merchant-tag">Crutchfield</span>
-    <span class="merchant-tag">Sweetwater</span>
-    <span class="agent-badge">agent-ready ✓</span>
-  </div>
-
-  <div class="products">
-    <div class="pcard featured">
-      <span class="best-pill">best pick</span>
-      <div class="prod-img">🎧</div>
-      <div class="prod-name">Soundcore Q45</div>
-      <div class="prod-from">Anker via B&H Photo</div>
-      <div class="prod-price">$79</div>
-      <div class="prod-rating">★★★★☆ 4.6 · 2,142 reviews</div>
-      <div class="prod-actions">
-        <button class="btn-buy">Buy now</button>
-        <button class="btn-save">♡</button>
+  <header class="topbar">
+    <div class="wordmark">perplexity <em>shop</em></div>
+    <div class="topbar-right">
+      <span class="badge">open network</span>
+      <div class="toggle-group">
+        <button class="toggle-btn active" id="tabConsumer" onclick="setView('consumer')">Consumer</button>
+        <button class="toggle-btn" id="tabMerchant" onclick="setView('merchant')">Merchant portal</button>
       </div>
     </div>
-    <div class="pcard">
-      <div class="prod-img">🎵</div>
-      <div class="prod-name">Sony WH-CH720N</div>
-      <div class="prod-from">Sony via Crutchfield</div>
-      <div class="prod-price">$128</div>
-      <div class="prod-rating">★★★★☆ 4.5 · 953 reviews</div>
-      <div class="prod-actions">
-        <button class="btn-buy">Buy now</button>
-        <button class="btn-save">♡</button>
-      </div>
-    </div>
-    <div class="pcard">
-      <div class="prod-img">🔊</div>
-      <div class="prod-name">JBL Tune 770NC</div>
-      <div class="prod-from">JBL via Adorama</div>
-      <div class="prod-price">$99</div>
-      <div class="prod-rating">★★★★☆ 4.4 · 671 reviews</div>
-      <div class="prod-actions">
-        <button class="btn-buy">Buy now</button>
-        <button class="btn-save">♡</button>
-      </div>
-    </div>
-  </div>
+  </header>
 
-  <div class="trust-bar">
-    <span class="trust-item"><span class="trust-dot"></span> Live inventory from opted-in merchants</span>
-    <span class="trust-item"><span class="trust-dot"></span> Checkout via PayPal or card</span>
-    <span class="trust-item"><span class="trust-dot"></span> No sponsored placements</span>
-    <span class="trust-item"><span class="trust-dot"></span> Agent-complete with Comet</span>
-  </div>
-  <div class="footnote">perplexity shop open network — prototype concept · not an official perplexity product</div>
+  <!-- ============ CONSUMER VIEW ============ -->
+  <section id="consumer" class="active">
+
+    <div class="hero">
+      <h1>Shop through <i>reasoning</i>,<br>not search results.</h1>
+      <p class="sub">Ask for what you need. Perplexity checks live inventory from opted-in merchants and completes the purchase, no scraping, no sponsored placements.</p>
+
+      <div class="searchbar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" type="text" placeholder="best wireless headphones under $150" onkeydown="if(event.key==='Enter')runSearch()">
+        <button onclick="runSearch()">Ask</button>
+      </div>
+      <div class="example-row">
+        <button class="example-chip" onclick="quickSearch('headphones')">wireless headphones for the gym</button>
+        <button class="example-chip" onclick="quickSearch('hub')">usb-c hub for macbook</button>
+        <button class="example-chip" onclick="quickSearch('desk')">standing desk setup under $150</button>
+        <button class="example-chip" onclick="quickSearch('keyboard')">quiet mechanical keyboard</button>
+      </div>
+
+      <div class="trace" id="trace">
+        <div class="trace-row" id="traceRow"></div>
+      </div>
+    </div>
+
+    <div class="results" id="results"></div>
+
+    <div class="foot-note">perplexity shop — open network · prototype concept, not an official perplexity product</div>
+  </section>
+
+  <!-- ============ MERCHANT VIEW ============ -->
+  <section id="merchant">
+    <div class="m-head">
+      <h1>B&amp;H Photo · Agent commerce dashboard</h1>
+      <p>Live view of how Perplexity's agents are driving discovery and checkout for your catalog.</p>
+    </div>
+
+    <div class="m-metrics">
+      <div class="metric" id="metricQueries">
+        <div class="m-lbl">Agent queries</div>
+        <div class="m-val" id="valQueries">18.4k</div>
+        <div class="m-delta" id="deltaQueries">+34% this week</div>
+      </div>
+      <div class="metric" id="metricConversions">
+        <div class="m-lbl">Conversions</div>
+        <div class="m-val" id="valConversions">312</div>
+        <div class="m-delta" id="deltaConversions">+18% this week</div>
+      </div>
+      <div class="metric" id="metricRevenue">
+        <div class="m-lbl">Revenue</div>
+        <div class="m-val" id="valRevenue">$24,010</div>
+        <div class="m-delta" id="deltaRevenue">+21% this week</div>
+      </div>
+      <div class="metric" id="metricAOV">
+        <div class="m-lbl">Avg order</div>
+        <div class="m-val" id="valAOV">$77</div>
+        <div class="m-delta">+5% this week</div>
+      </div>
+    </div>
+
+    <div class="m-cols">
+      <div class="panel">
+        <h4>Recent agent-driven orders</h4>
+        <div id="orderList"></div>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:14px;">
+          <h4>Top triggering queries</h4>
+          <div id="queryList"></div>
+        </div>
+        <div class="panel">
+          <h4>Catalog sync status</h4>
+          <div class="sync-row"><span>Headphones · 142 SKUs</span><span class="sync-status live">live</span></div>
+          <div class="sync-row"><span>Cables &amp; hubs · 87 SKUs</span><span class="sync-status live">live</span></div>
+          <div class="sync-row"><span>Speakers · 34 SKUs</span><span class="sync-status syncing">syncing</span></div>
+          <div class="sync-row"><span>Accessories · 211 SKUs</span><span class="sync-status live">live</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot-note">perplexity shop — open network · prototype concept, not an official perplexity product</div>
+  </section>
+
 </div>
 
-<!-- MERCHANT PAGE -->
-<div class="page" id="page-merchant">
-  <div class="dash-header">
-    <div>
-      <div class="dash-title">Merchant portal</div>
-      <div class="dash-sub">B&H Photo Electronics · Agent commerce dashboard</div>
+<!-- ============ BUY MODAL ============ -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 id="modalTitle">Completing your order</h3>
+    <div class="msub" id="modalSub">Agent-assisted checkout via Perplexity Shop</div>
+    <ul class="step-list" id="stepList">
+      <li id="s1"><span class="chk">1</span> Confirming live stock with merchant</li>
+      <li id="s2"><span class="chk">2</span> Placing order through agent</li>
+      <li id="s3"><span class="chk">3</span> Processing payment</li>
+      <li id="s4"><span class="chk">4</span> Order confirmed</li>
+    </ul>
+    <div class="receipt" id="receipt">
+      <div class="rline"><span>Item</span><span id="rItem">—</span></div>
+      <div class="rline"><span>Merchant</span><span id="rMerchant">—</span></div>
+      <div class="rline"><span>Order #</span><span id="rOrder">—</span></div>
+      <div class="rline"><span>Est. delivery</span><span id="rDelivery">—</span></div>
+      <div class="rline"><span>Total</span><span id="rTotal">—</span></div>
     </div>
-    <button class="btn-sync">↺ Sync catalog</button>
+    <button class="modal-close-btn" id="modalCloseBtn" onclick="closeModal()">Done</button>
   </div>
-
-  <div class="metrics-grid">
-    <div class="mcard">
-      <div class="mcard-label">agent queries</div>
-      <div class="mcard-val">18.4k</div>
-      <div class="mcard-delta">+34% this week</div>
-    </div>
-    <div class="mcard">
-      <div class="mcard-label">conversions</div>
-      <div class="mcard-val">312</div>
-      <div class="mcard-delta">+18% this week</div>
-    </div>
-    <div class="mcard">
-      <div class="mcard-label">revenue</div>
-      <div class="mcard-val">$24k</div>
-      <div class="mcard-delta">+21% this week</div>
-    </div>
-    <div class="mcard">
-      <div class="mcard-label">avg order</div>
-      <div class="mcard-val">$77</div>
-      <div class="mcard-delta">+5% this week</div>
-    </div>
-  </div>
-
-  <div class="two-col">
-    <div class="dcard">
-      <div class="dcard-title">Recent agent-driven orders</div>
-      <div class="order-item">
-        <div class="order-icon">🛍</div>
-        <div>
-          <div class="order-name">Soundcore Q45 · 2 units</div>
-          <div class="order-meta">via "best headphones under $100" · Comet agent · 4 min ago</div>
-        </div>
-        <div class="order-amt">$158</div>
-      </div>
-      <div class="order-item">
-        <div class="order-icon">🛍</div>
-        <div>
-          <div class="order-name">USB-C Hub Pro · 1 unit</div>
-          <div class="order-meta">via "USB hub for MacBook" · Perplexity search · 12 min ago</div>
-        </div>
-        <div class="order-amt">$49</div>
-      </div>
-      <div class="order-item">
-        <div class="order-icon">🛍</div>
-        <div>
-          <div class="order-name">Standing desk mat · 1 unit</div>
-          <div class="order-meta">via "home office essentials" · Comet agent · 1 hr ago</div>
-        </div>
-        <div class="order-amt">$35</div>
-      </div>
-      <div class="order-item">
-        <div class="order-icon">🛍</div>
-        <div>
-          <div class="order-name">Sony WH-CH720N · 1 unit</div>
-          <div class="order-meta">via "lightweight noise cancelling" · Comet agent · 2 hr ago</div>
-        </div>
-        <div class="order-amt">$128</div>
-      </div>
-    </div>
-
-    <div style="display: flex; flex-direction: column; gap: 12px;">
-      <div class="dcard">
-        <div class="dcard-title">Top triggering queries</div>
-        <div class="query-row">
-          <div>
-            <div class="query-text">best headphones under $100</div>
-            <div class="query-bar-fill"><div class="query-bar-fill-inner" style="width:100%"></div></div>
-          </div>
-          <div class="query-count">824</div>
-        </div>
-        <div class="query-row">
-          <div>
-            <div class="query-text">wireless earbuds for gym</div>
-            <div class="query-bar-fill"><div class="query-bar-fill-inner" style="width:74%"></div></div>
-          </div>
-          <div class="query-count">612</div>
-        </div>
-        <div class="query-row">
-          <div>
-            <div class="query-text">ANC headphones 2025</div>
-            <div class="query-bar-fill"><div class="query-bar-fill-inner" style="width:62%"></div></div>
-          </div>
-          <div class="query-count">509</div>
-        </div>
-        <div class="query-row">
-          <div>
-            <div class="query-text">USB hub MacBook</div>
-            <div class="query-bar-fill"><div class="query-bar-fill-inner" style="width:37%"></div></div>
-          </div>
-          <div class="query-count">301</div>
-        </div>
-      </div>
-
-      <div class="dcard">
-        <div class="dcard-title">Catalog sync status</div>
-        <div class="catalog-row">
-          <div class="cat-dot live"></div>
-          <div class="cat-name">Headphones</div>
-          <div class="cat-count">142 SKUs</div>
-          <span class="cat-pill live">live</span>
-        </div>
-        <div class="catalog-row">
-          <div class="cat-dot live"></div>
-          <div class="cat-name">Cables & hubs</div>
-          <div class="cat-count">87 SKUs</div>
-          <span class="cat-pill live">live</span>
-        </div>
-        <div class="catalog-row">
-          <div class="cat-dot sync"></div>
-          <div class="cat-name">Speakers</div>
-          <div class="cat-count">34 SKUs</div>
-          <span class="cat-pill sync">syncing</span>
-        </div>
-        <div class="catalog-row">
-          <div class="cat-dot live"></div>
-          <div class="cat-name">Accessories</div>
-          <div class="cat-count">211 SKUs</div>
-          <span class="cat-pill live">live</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="footnote">perplexity shop open network — prototype concept · not an official perplexity product</div>
 </div>
 
 <script>
-  function switchTab(page, btn) {
-    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById('page-' + page).classList.add('active');
+/* ---------------- data ---------------- */
+const CATALOG = {
+  headphones: {
+    take: "For under $150, the <strong>Anker Soundcore Q45</strong> leads on price to performance with strong ANC and a 50 hour battery. The <strong>Sony WH-CH720N</strong> is lighter at 192g, worth it if comfort at the gym matters more than bass.",
+    products: [
+      {name:"Soundcore Q45", brand:"Anker", merchant:"B&H Photo", price:79, rating:4.6, reviews:2142, emoji:"🎧", tags:["budget","anc","battery"], best:true},
+      {name:"Sony WH-CH720N", brand:"Sony", merchant:"Crutchfield", price:128, rating:4.5, reviews:953, emoji:"🎵", tags:["light","gym"]},
+      {name:"JBL Tune 770NC", brand:"JBL", merchant:"Adorama", price:99, rating:4.4, reviews:671, emoji:"🔊", tags:["gym","budget"]},
+    ]
+  },
+  hub: {
+    take: "The <strong>Anker 7-in-1 Hub</strong> covers HDMI, ethernet, and SD in one unit for most MacBook setups. If you only need power and one display, the <strong>USB-C Hub Pro</strong> is the cheapest option that still hits 100W passthrough.",
+    products: [
+      {name:"USB-C Hub Pro", brand:"Generic", merchant:"B&H Photo", price:49, rating:4.3, reviews:410, emoji:"🔌", tags:["budget","compact"], best:true},
+      {name:"Anker 7-in-1 Hub", brand:"Anker", merchant:"Adorama", price:59, rating:4.7, reviews:1290, emoji:"🖥️", tags:["battery","full"]},
+      {name:"Satechi Slim Hub", brand:"Satechi", merchant:"Crutchfield", price:65, rating:4.5, reviews:544, emoji:"⚙️", tags:["compact","light"]},
+    ]
+  },
+  desk: {
+    take: "A full sit-stand setup under $150 means prioritizing the mat and monitor arm over the desk frame itself. The <strong>Anti-fatigue Standing Mat</strong> plus a <strong>single monitor arm</strong> covers the ergonomics that matter most day to day.",
+    products: [
+      {name:"Anti-fatigue Standing Mat", brand:"Generic", merchant:"Sweetwater", price:35, rating:4.5, reviews:812, emoji:"🧍", tags:["budget"], best:true},
+      {name:"Single Monitor Arm", brand:"HUANUO", merchant:"Adorama", price:39, rating:4.6, reviews:2201, emoji:"🖥️", tags:["budget","ergonomic"]},
+      {name:"Adjustable Laptop Riser", brand:"Nulaxy", merchant:"B&H Photo", price:28, rating:4.4, reviews:390, emoji:"💻", tags:["compact","budget"]},
+    ]
+  },
+  keyboard: {
+    take: "For quiet mechanical typing, look at switches rated for low acoustics rather than just 'silent' marketing. The <strong>Keychron K3</strong> low profile with red switches is the best noise to feel ratio at this price.",
+    products: [
+      {name:"Keychron K3 Low Profile", brand:"Keychron", merchant:"B&H Photo", price:89, rating:4.6, reviews:1875, emoji:"⌨️", tags:["quiet","budget"], best:true},
+      {name:"Logitech MX Mechanical Mini", brand:"Logitech", merchant:"Adorama", price:149, rating:4.7, reviews:2033, emoji:"⌨️", tags:["quiet","premium"]},
+      {name:"Royal Kludge RK68", brand:"Royal Kludge", merchant:"Sweetwater", price:55, rating:4.3, reviews:702, emoji:"🎹", tags:["budget"]},
+    ]
   }
+};
+const DEFAULT_CATEGORY = "headphones";
+
+let state = {
+  view:"consumer",
+  currentCategory: DEFAULT_CATEGORY,
+  activeRefine: null,
+  liked: new Set(),
+  queries: {"best headphones under $100":824,"wireless earbuds for gym":612,"ANC headphones 2025":509,"USB hub MacBook":301},
+  orders: [
+    {emoji:"🛍",name:"Soundcore Q45 · 2 units",src:'via "best headphones under $100" · Comet agent · 4 min ago',price:158},
+    {emoji:"🛍",name:"USB-C Hub Pro · 1 unit",src:'via "USB hub for MacBook" · Perplexity search · 12 min ago',price:49},
+    {emoji:"🛍",name:"Standing desk mat · 1 unit",src:'via "home office essentials" · Comet agent · 1 hr ago',price:35},
+    {emoji:"🛍",name:"Sony WH-CH720N · 1 unit",src:'via "lightweight noise cancelling" · Comet agent · 2 hr ago',price:128},
+  ],
+  metrics:{queries:18400, conversions:312, revenue:24010, aov:77}
+};
+
+/* ---------------- view toggle ---------------- */
+function setView(v){
+  state.view = v;
+  document.getElementById('consumer').classList.toggle('active', v==='consumer');
+  document.getElementById('merchant').classList.toggle('active', v==='merchant');
+  document.getElementById('tabConsumer').classList.toggle('active', v==='consumer');
+  document.getElementById('tabMerchant').classList.toggle('active', v==='merchant');
+  if(v==='merchant') renderMerchant();
+}
+
+/* ---------------- search + pipeline ---------------- */
+function quickSearch(cat){
+  const phrasing = {
+    headphones:"wireless headphones for the gym under $150",
+    hub:"usb-c hub for macbook",
+    desk:"standing desk setup under $150",
+    keyboard:"quiet mechanical keyboard"
+  };
+  document.getElementById('searchInput').value = phrasing[cat];
+  runSearch(cat);
+}
+
+function detectCategory(q){
+  q = q.toLowerCase();
+  if(q.includes('headphone')||q.includes('earbud')||q.includes('anc')) return 'headphones';
+  if(q.includes('hub')||q.includes('usb')) return 'hub';
+  if(q.includes('desk')||q.includes('mat')||q.includes('monitor arm')||q.includes('standing')) return 'desk';
+  if(q.includes('keyboard')) return 'keyboard';
+  return DEFAULT_CATEGORY;
+}
+
+function runSearch(forcedCat){
+  const input = document.getElementById('searchInput');
+  const q = input.value.trim() || "best wireless headphones under $150";
+  const cat = forcedCat || detectCategory(q);
+  state.currentCategory = cat;
+  state.activeRefine = null;
+
+  // log query for merchant "top triggering queries"
+  state.queries[q] = (state.queries[q]||0) + 1;
+
+  document.getElementById('results').classList.remove('show');
+  const trace = document.getElementById('trace');
+  const row = document.getElementById('traceRow');
+  trace.classList.add('show');
+  const steps = ["query received","perplexity reasoning","pinging verified merchants","ranking results"];
+  row.innerHTML = steps.map((s,i)=>
+    `<div class="trace-step" id="ts${i}"><span class="dot"></span><span class="lbl">${s}</span></div>${i<steps.length-1?'<div class="trace-line"></div>':''}`
+  ).join('');
+
+  steps.forEach((s,i)=>{
+    setTimeout(()=>{
+      if(i>0) document.getElementById('ts'+(i-1)).classList.replace('on','done');
+      document.getElementById('ts'+i).classList.add('on');
+    }, i*380);
+  });
+
+  setTimeout(()=>{
+    document.getElementById('ts'+(steps.length-1)).classList.replace('on','done');
+    renderResults(cat, q);
+  }, steps.length*380 + 200);
+}
+
+function renderResults(cat, query, refineTag){
+  const data = CATALOG[cat];
+  let products = data.products.slice();
+  if(refineTag){
+    const filtered = products.filter(p=>p.tags.includes(refineTag));
+    if(filtered.length) products = filtered;
+    products.sort((a,b)=>a.price-b.price);
+  }
+
+  const el = document.getElementById('results');
+  el.innerHTML = `
+    <div class="take">
+      <span class="take-lbl">perplexity's take</span>
+      <p>${data.take}</p>
+    </div>
+    <div class="merchant-strip">
+      <span class="pill-ok">✓ verified merchants</span>
+      <span>B&amp;H Photo · Adorama · Crutchfield · Sweetwater</span>
+      <div class="divider"></div>
+      <span>agent-ready</span>
+    </div>
+    <div class="refine-row" id="refineRow">
+      ${['cheaper','battery','light','gym','budget'].map(tag=>
+        `<button class="refine-chip ${refineTag===tag?'active':''}" onclick="applyRefine('${tag}')">${tag}</button>`
+      ).join('')}
+    </div>
+    <div class="grid" id="cardGrid"></div>
+  `;
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = products.map((p,i)=>`
+    <div class="card ${p.best?'best':''}">
+      ${p.best?'<span class="best-tag">best pick</span>':''}
+      <span class="emoji">${p.emoji}</span>
+      <h3>${p.name}</h3>
+      <div class="merch">${p.brand} via ${p.merchant}</div>
+      <div class="price-row"><span class="price mono">$${p.price}</span></div>
+      <div class="rating">★★★★☆ ${p.rating} · ${p.reviews.toLocaleString()} reviews</div>
+      <div class="card-actions">
+        <button class="buy-btn" onclick='openBuy(${JSON.stringify(p)}, "${query.replace(/"/g,'')}")'>Buy now</button>
+        <button class="heart-btn" id="heart-${cat}-${i}" onclick="toggleHeart('${cat}-${i}')">♡</button>
+      </div>
+    </div>
+  `).join('');
+  el.classList.add('show');
+}
+
+function applyRefine(tag){
+  state.activeRefine = state.activeRefine===tag ? null : tag;
+  renderResults(state.currentCategory, document.getElementById('searchInput').value, state.activeRefine);
+}
+
+function toggleHeart(id){
+  const btn = document.getElementById('heart-'+id);
+  if(state.liked.has(id)){ state.liked.delete(id); btn.classList.remove('on'); btn.textContent='♡'; }
+  else{ state.liked.add(id); btn.classList.add('on'); btn.textContent='♥'; }
+}
+
+/* ---------------- buy flow ---------------- */
+let pendingOrder = null;
+function openBuy(product, query){
+  pendingOrder = {product, query};
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('modalTitle').textContent = 'Completing your order';
+  document.getElementById('modalSub').textContent = 'Agent-assisted checkout via Perplexity Shop';
+  ['s1','s2','s3','s4'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById('stepList').style.display='block';
+  document.getElementById('receipt').classList.remove('show');
+  document.getElementById('modalCloseBtn').classList.remove('show');
+
+  ['s1','s2','s3','s4'].forEach((id,i)=>{
+    setTimeout(()=>{
+      document.getElementById(id).classList.add('on');
+      document.getElementById(id).querySelector('.chk').textContent='✓';
+    }, (i+1)*550);
+  });
+
+  setTimeout(()=>{ finishOrder(product, query); }, 4*550 + 300);
+}
+
+function finishOrder(product, query){
+  document.getElementById('modalTitle').textContent = 'Order confirmed';
+  document.getElementById('modalSub').textContent = 'Fulfilled directly by the merchant';
+  const orderNum = 'PXS-' + Math.floor(10000+Math.random()*89999);
+  document.getElementById('rItem').textContent = product.name;
+  document.getElementById('rMerchant').textContent = product.merchant;
+  document.getElementById('rOrder').textContent = orderNum;
+  document.getElementById('rDelivery').textContent = '2–4 business days';
+  document.getElementById('rTotal').textContent = '$'+product.price;
+  document.getElementById('receipt').classList.add('show');
+  document.getElementById('modalCloseBtn').classList.add('show');
+
+  // push into merchant-side state
+  state.orders.unshift({
+    emoji: product.emoji,
+    name: product.name + ' · 1 unit',
+    src: `via "${query || 'agent query'}" · Comet agent · just now`,
+    price: product.price,
+    isNew:true
+  });
+  state.orders = state.orders.slice(0,6);
+  state.metrics.conversions += 1;
+  state.metrics.revenue += product.price;
+  state.metrics.aov = Math.round(state.metrics.revenue / state.metrics.conversions);
+  state.metrics.queries += 1;
+}
+
+function closeModal(){
+  document.getElementById('overlay').classList.remove('show');
+  if(state.view==='merchant') renderMerchant();
+}
+
+/* ---------------- merchant render ---------------- */
+function renderMerchant(){
+  document.getElementById('valQueries').textContent = (state.metrics.queries/1000).toFixed(1)+'k';
+  document.getElementById('valConversions').textContent = state.metrics.conversions;
+  document.getElementById('valRevenue').textContent = '$'+state.metrics.revenue.toLocaleString();
+  document.getElementById('valAOV').textContent = '$'+state.metrics.aov;
+
+  const orderList = document.getElementById('orderList');
+  orderList.innerHTML = state.orders.map(o=>`
+    <div class="order-row ${o.isNew?'new':''}">
+      <span class="oe">${o.emoji}</span>
+      <div class="om"><div class="oname">${o.name}</div><div class="osrc">${o.src}</div></div>
+      <span class="oprice mono">$${o.price}</span>
+    </div>
+  `).join('');
+  state.orders.forEach(o=>o.isNew=false);
+
+  const sortedQ = Object.entries(state.queries).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  document.getElementById('queryList').innerHTML = sortedQ.map(([q,n])=>`
+    <div class="qrow"><span>${q}</span><span class="qn">${n}</span></div>
+  `).join('');
+}
+
+/* ---------------- init ---------------- */
+renderMerchant();
 </script>
 </body>
 </html>
